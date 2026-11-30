@@ -1,0 +1,58 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+
+<style>
+    table.pools-table th,
+    table.pools-table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+</style>
+
+<div class="container mt-4">
+    <h4 class="mb-4 text-center">DLMM Пулы</h4>
+
+    <!-- Форма добавления нового пула -->
+    <form method="post" action="{{ admin_url('pools', 'create') }}" class="mb-4" id="pool-form">
+        <div class="row align-items-end">
+            <div class="col-md-10">
+                <input type="text" name="pool_address" class="form-control" placeholder="Введите адрес пула" required
+                    pattern="^[1-9A-HJ-NP-Za-km-z]{32,44}$" title="Введите корректный адрес Solana (32–44 символа)"
+                    autocomplete="off" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100" id="submit-btn">
+                    <span class="spinner-border spinner-border-sm d-none" role="status" id="form-spinner"></span>
+                    <span id="submit-text">Добавить</span>
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Таблица пулов -->
+    <table class="table table-bordered table-striped pools-table">
+        <thead class="table-dark">
+            <tr>
+                <th>Id</th>
+                <th>Пара</th>
+                <th>Адрес</th>
+                <th>Binstep</th>
+                <th>Binstep %</th>
+                <th>Цена</th>
+                <th>BinId</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody id="pools-table-body">
+            {% include "admin/pools/_table_body.html" %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/pools.js"></script>
+{% endblock %}

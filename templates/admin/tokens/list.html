@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <h4 class="mb-4 text-center">Whitelist токенов</h4>
+
+    <!-- Форма добавления токена -->
+    <form class="mb-4" id="token-form" novalidate>
+        <div class="row align-items-end">
+            <div class="col-md-7">
+                <input type="text" name="token_pubkey" class="form-control" placeholder="Адрес токена" required>
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="symbol" class="form-control" placeholder="Символ (например USDC)" required>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <span class="spinner-border spinner-border-sm d-none" role="status" id="token-spinner"></span>
+                    <span id="token-submit-text">Добавить</span>
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark text-center">
+            <tr>
+                <th>#</th>
+                <th>Адрес</th>
+                <th>Символ</th>
+                <th>Дроби</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody id="tokens-table-body">
+            {% for token in tokens %}
+            <tr data-token-row="{{ token.id }}">
+                <td class="text-center" data-token-index>{{ loop.index }}</td>
+                <td class="text-center text-break"><a href="https://solscan.io/token/{{ token.token_pubkey }}"
+                        target="_blank">{{ token.token_pubkey }}</a></td>
+                <td class="text-center text-uppercase">{{ token.symbol }}</td>
+                <td class="text-center">{{ token.token_decimal }}</td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="tooltip" data-bs-placement="top"
+                        title="Удалить" data-token-delete="{{ token.id }}" data-token-symbol="{{ token.symbol }}">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            {% else %}
+            <tr data-empty-row>
+                <td colspan="5" class="text-center">Вы не добавили ни одного токена.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/tokens.js"></script>
+{% endblock %}

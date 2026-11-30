@@ -1,0 +1,25 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    APP_MODULE=main:app
+
+WORKDIR /app
+
+# requirements.txt лежит в корне репозитория
+COPY requirements.txt .
+
+# dev-инструменты в рантайме: git, curl (и серты)
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN python -m pip install -U pip \
+ && pip install --no-cache-dir -r requirements.txt \
+ && pip install --no-cache-dir "uvicorn[standard]>=0.30"
+
+EXPOSE 8000
+
+# нужна подстановка $APP_MODULE → shell-форма
+CMD sh -lc 'python -m scripts.init_db && python -m uvicorn "$APP_MODULE" --host 0.0.0.0 --port 8000 --reload --reload-dir /app'

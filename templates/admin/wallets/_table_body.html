@@ -1,0 +1,52 @@
+{% for wallet in wallets %}
+<tr data-wallet-id="{{ wallet.id }}" data-wallet-pubkey="{{ wallet.user_pubkey }}">
+    <td class="ps-4 text-dark">
+        <span class="copyable" data-bs-toggle="tooltip" data-bs-placement="top" title="Скопировать"
+            onclick="copyLink(this)" style="cursor: pointer; text-decoration: underline;">
+            {{ wallet.user_pubkey }}
+        </span>
+    </td>
+    <td class="text-center align-middle fw-bold" id="sol-balance-{{ wallet.id }}">
+        <span class="spinner-border spinner-border-sm text-secondary" role="status" aria-hidden="true"></span>
+    </td>
+    <td class="text-center align-middle">
+        <a href="{{ admin_url('wallets', wallet.id, 'exchange') }}" class="btn btn-sm btn-primary me-2"
+            data-bs-toggle="tooltip" data-bs-placement="top" title="Обмен / вывод">
+            <i class="bi bi-arrow-left-right"></i>
+        </a>
+        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="tooltip" data-bs-placement="top"
+            title="Удалить"
+            data-wallet-delete="{{ wallet.id }}" data-wallet-pubkey="{{ wallet.user_pubkey }}">
+            <i class="bi bi-trash"></i>
+        </button>
+    </td>
+</tr>
+
+{% if tokens %}
+<tr id="token-balances-{{ wallet.id }}">
+    <td colspan="4" class="p-0 bg-white" style="border-top: none;">
+        <table class="table table-sm mb-0">
+            <tbody>
+                {% for token in tokens %}
+                <tr>
+                    <td class="ps-4 text-dark d-flex align-items-center gap-2">
+                        <span class="me-2 text-muted">{{ token.symbol }}</span>
+                        <span id="token-{{ wallet.id }}-{{ token.symbol }}" class="fw-bold text-dark"
+                            data-symbol="{{ token.symbol }}">
+                            <span class="spinner-border spinner-border-sm text-secondary" role="status"></span>
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </td>
+</tr>
+{% endif %}
+{% endfor %}
+
+{% if wallets|length == 0 %}
+<tr>
+    <td colspan="4" class="text-center">Нет ни одного кошелька.</td>
+</tr>
+{% endif %}

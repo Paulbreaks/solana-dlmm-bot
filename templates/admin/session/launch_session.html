@@ -1,0 +1,160 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="container mt-4" id="launch-session-root">
+    <h3 class="text-center mb-4">Запуск сессии: {{ pool.pair }}-{{ pool.bin_step }}</h3>
+
+    {% if block_reason %}
+    <div class="alert alert-danger text-center">
+        {% if block_reason == 'reserve_not_set' %}
+        Установите значения <code>sol_reserve</code> и <code>extra_sol_reserve</code> в таблице settings.
+        {% elif block_reason == 'pool_bin_unavailable' %}
+        У выбранного пула нет актуального <strong>current_binid</strong>. Запустите cron обновления пулов.
+        {% elif block_reason == 'wallet_balance_low' %}
+        Недостаточно SOL на кошельке после удержания резерва.
+        {% elif block_reason == 'mode_not_found' %}
+        В таблице <code>trademodes</code> нет режимов. Добавьте их и обновите страницу.
+        {% else %}
+        Невозможно продолжить запуск. Проверьте параметры и попробуйте снова.
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Кошелёк и пул</div>
+        <div class="card-body">
+            {% if wallet_sdk_error %}
+            <div class="alert alert-warning mb-3 py-2">
+                Не удалось обновить баланс кошелька из SDK ({{ wallet_sdk_error }}). Показано последнее известное
+                значение.
+            </div>
+            {% endif %}
+            {% if pool_sdk_error %}
+            <div class="alert alert-warning mb-3 py-2">
+                Не удалось получить данные пула для этого кошелька ({{ pool_sdk_error }}).
+            </div>
+            {% endif %}
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <small class="text-muted">Кошелёк</small>
+                    <div class="fw-semibold" title="{{ wallet }}">{{ wallet_masked }}</div>
+                    <div class="mt-2">
+                        <small class="text-muted">Баланс SOL</small>
+                        <div class="fw-semibold">{{ wallet_balance_display }} SOL</div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <small class="text-muted">Баланс токена X</small>
+                    <div class="fw-semibold">{{ base_token }}: {{ wallet_token_x_balance_display }}</div>
+                    <div class="mt-2">
+                        <small class="text-muted">Баланс токена Y</small>
+                        <div class="fw-semibold">{{ quote_token }}: {{ wallet_token_y_balance_display }}</div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <small class="text-muted">Пул</small>
+                    <div class="fw-semibold">{{ pool_pair_display }}{% if pool_bin_step is not none %}-{{
+                        pool_bin_step }}{% endif %}</div>
+                    <div class="mt-2">
+                        <small class="text-muted">Текущий bin: {{ pool_current_binid or '—' }}</small>
+                        <div class="fw-semibold">{{ base_token }}-{{ quote_token }}: {{ pool_rate_xy }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" action="{{ admin_url('sessions', 'open') }}" class="mb-5">
+        <input type="hidden" name="pool_id" value="{{ pool.id }}">
+        <input type="hidden" name="wallet" value="{{ wallet }}">
+
+        <div class="card mb-4">
+            <div class="card-header fw-semibold">Выбор режима</div>
+            <div class="card-body">
+                {% if modes %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Режим</label>
+                        <select name="trade_mode_id" class="form-select" data-mode-select {% if launch_blocked
+                            %}disabled{% endif %}>
+                            <option value="" disabled {% if not selected_mode_id %}selected{% endif %}>Выберите режим
+                            </option>
+                            {% for mode in modes %}
+                            <option value="{{ mode.id }}" data-mode-name="{{ mode.name }}"
+                                data-mode-desc="{{ mode.description }}" data-mode-buffer="{{ mode.bin_buffer }}"
+                                data-mode-range="{{ mode.bins_start_range }}"
+                                data-mode-lower="{{ mode.lower_preview if mode.lower_preview is not none else '' }}"
+                                data-mode-upper="{{ mode.upper_preview if mode.upper_preview is not none else '' }}"
+                                data-mode-corridor="{{ mode.corridor_width if mode.corridor_width is not none else '' }}"
+                                data-mode-cooldown="{{ mode.cooldown }}" data-mode-timeout="{{ mode.position_timeout }}"
+                                {% if selected_mode_id==mode.id %}selected{% endif %}>
+                                {{ mode.name }} — {{ mode.description }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Приоритет</label>
+                        <select name="priority" class="form-select" {% if launch_blocked %}disabled{% endif %}>
+                            <option value="none" selected>Нейтральный</option>
+                            <option value="x">Токен X</option>
+                            <option value="y">Токен Y</option>
+                        </select>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center text-muted">Нет доступных режимов.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-4" data-mode-summary>
+            <div class="card-header fw-semibold">Параметры режима</div>
+            <div class="card-body">
+                <div class="row row-cols-1 row-cols-md-3 g-3 mb-3">
+                    <div class="col">
+                        <small class="text-muted">Коридор</small>
+                        <div class="fw-semibold">
+                            <span data-mode-lower>-</span>/<span data-mode-upper>-</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <small class="text-muted">Ширина</small>
+                        <div class="fw-semibold"><span data-mode-corridor>-</span> bins</div>
+                    </div>
+                    <div class="col">
+                        <small class="text-muted">Position timeout</small>
+                        <div class="fw-semibold"><span data-mode-timeout>-</span> сек.</div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <small class="text-muted">Ставка X</small>
+                        <div class="fw-semibold text-primary">{{ deploy_amount_x_display }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Ставка Y</small>
+                        <div class="fw-semibold text-primary">{{ deploy_amount_y_display }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Резерв (SOL)</small>
+                        <div class="fw-semibold">{{ reserve_total_display }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center">
+            <a href="{{ admin_url('sessions') }}" class="btn btn-secondary me-3">Назад</a>
+            <button type="submit" class="btn btn-primary" {% if launch_blocked or not modes %}disabled{% endif
+                %}>Продолжить</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/session.js"></script>
+{% endblock %}

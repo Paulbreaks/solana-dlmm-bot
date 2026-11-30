@@ -1,0 +1,345 @@
+{# Список активных сессий + выбор пула для запуска (редирект на launch) #}
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <h4 class="mb-4 text-center">Сессии бота</h4>
+
+    {# Верхняя форма: выбрать пул и перейти на страницу запуска #}
+    <form method="get" action="{{ admin_url('sessions', 'launch') }}" class="mb-4">
+        <div class="row align-items-end g-2">
+            <!-- Пул -->
+            <div class="col-md-6">
+                <select name="pool_id" class="form-select" required>
+                    <option value="" disabled selected>Запустить пул</option>
+                    {% for p in pools %}
+                    <option value="{{ p.id }}">{{ p.pair }} - {{ p.bin_step }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Кошелёк: только free -->
+            <div class="col-md-4">
+                <select name="wallet" class="form-select" required {{ 'disabled' if not has_free_wallets }}>
+                    <option value="" disabled selected>Выбрать кошелёк</option>
+                    {% for w in wallet_options %}
+                    <option value="{{ w.pubkey }}" title="{{ w.pubkey }}">{{ w.mask }} • {{ w.sol_balance_display }} SOL
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Кнопка -->
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100" {% if not has_free_wallets %}disabled{% endif %}>
+                    Продолжить
+                </button>
+            </div>
+        </div>
+
+        {# Полноширинное уведомление под формой #}
+        {% if not has_free_wallets %}
+        <div class="row mt-2">
+            <div class="col-12">
+                <div class="alert alert-danger mb-0 text-center">
+                    Нет свободных кошельков.
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </form>
+
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark text-center">
+            <tr>
+                <th>Сессия</th>
+                <th>Пул-Step</th>
+                <th>Bet X</th>
+                <th>Bet Y</th>
+                <th>BinNow</th>
+                <th>From → To</th>
+                <th>Away</th>
+                <th>Vector</th>
+                <th>Done</th>
+                <th>Вкл.</th>
+                <th>Status</th>
+                <th>Приоритет</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody id="session-body">
+            {% include "admin/session/_table_body.html" %}
+        </tbody>
+    </table>
+
+
+    <div class="modal fade" id="sessionInfoModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="infoSessionTitle">Информация о сессии</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row gy-3 gx-4 small">
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">Пул / Step</div>
+                            <div id="infoSessionPair" class="fs-6"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">Кошелёк</div>
+                            <div id="infoSessionWallet" class="text-break"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">Режим</div>
+                            <div id="infoSessionMode"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">Приоритет</div>
+                            <div id="infoSessionPriority"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">Дата запуска</div>
+                            <div id="infoSessionCreated"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">Bin now</div>
+                            <div id="infoSessionBinNow"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">Start bin</div>
+                            <div id="infoSessionStartBin"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">End bin</div>
+                            <div id="infoSessionEndBin"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">Вектор</div>
+                            <div id="infoSessionVector"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">Выполнено</div>
+                            <div id="infoSessionDone"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">Позиции</div>
+                            <div><a id="infoSessionPositions" href="#" class="link-primary"></a></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="fw-semibold text-muted">История</div>
+                            <div><a id="infoSessionHistory" href="#" class="link-primary"></a></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="priorityModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Изменить приоритет</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <div class="fw-semibold text-muted">ID сессии</div>
+                        <div id="prioritySessionLabel" class="fs-6"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="prioritySelect">Приоритет</label>
+                        <select id="prioritySelect" class="form-select">
+                            <option value="none">Без приоритета</option>
+                            <option value="x">X — удерживать SOL</option>
+                            <option value="y">Y — удерживать стейбл</option>
+                        </select>
+                        <div class="form-text">Приоритет расширяет лимит отхода от коридора для выбранной стороны.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="prioritySaveBtn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if not sessions %}
+    <div class="alert alert-warning text-center mt-4 mb-0">
+        Активных сессий нет.
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+
+{% block extra_scripts %}
+<script src="/static/session.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const modalEl = document.getElementById("sessionInfoModal");
+        const modalTitleEl = document.getElementById("infoSessionTitle");
+        if (!modalEl || typeof bootstrap === "undefined") return;
+        const modal = new bootstrap.Modal(modalEl);
+        const fields = {
+            pair: document.getElementById("infoSessionPair"),
+            wallet: document.getElementById("infoSessionWallet"),
+            mode: document.getElementById("infoSessionMode"),
+            priority: document.getElementById("infoSessionPriority"),
+            created: document.getElementById("infoSessionCreated"),
+            startBin: document.getElementById("infoSessionStartBin"),
+            endBin: document.getElementById("infoSessionEndBin"),
+            binNow: document.getElementById("infoSessionBinNow"),
+            vector: document.getElementById("infoSessionVector"),
+            done: document.getElementById("infoSessionDone"),
+            positions: document.getElementById("infoSessionPositions"),
+            history: document.getElementById("infoSessionHistory"),
+        };
+
+        const setText = (el, value) => {
+            if (!el) return;
+            el.textContent = value && value !== "undefined" ? value : "-";
+        };
+
+        const maskWallet = (value) => {
+            const val = (value || "").trim();
+            if (val.length <= 10) return val || "-";
+            return `${val.slice(0, 4)}...${val.slice(-6)}`;
+        };
+
+        document.querySelectorAll("[data-session-info]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const sessionId = btn.dataset.sessionId || "-";
+                if (modalTitleEl) {
+                    modalTitleEl.textContent = `Сессия ${sessionId}`;
+                }
+                setText(fields.pair, btn.dataset.sessionPair);
+                setText(fields.wallet, maskWallet(btn.dataset.sessionWallet));
+                setText(fields.mode, btn.dataset.sessionMode);
+                setText(fields.priority, btn.dataset.sessionPriority);
+                setText(fields.created, btn.dataset.sessionCreated);
+                setText(fields.startBin, btn.dataset.sessionStart);
+                setText(fields.endBin, btn.dataset.sessionEnd);
+                setText(fields.binNow, btn.dataset.sessionBinNow);
+                setText(fields.vector, btn.dataset.sessionVector);
+                setText(fields.done, btn.dataset.sessionDone);
+
+                if (fields.positions) {
+                    fields.positions.textContent = `${btn.dataset.sessionPositionsCount || "0"} позиций`;
+                    fields.positions.href = btn.dataset.sessionPositionsUrl || "#";
+                }
+                if (fields.history) {
+                    fields.history.textContent = `${btn.dataset.sessionHistoryCount || "0"} закрытий`;
+                    fields.history.href = btn.dataset.sessionHistoryUrl || "#";
+                }
+
+                modal.show();
+            });
+        });
+
+        const priorityModalEl = document.getElementById("priorityModal");
+        const priorityModal = priorityModalEl && typeof bootstrap !== "undefined" ? new bootstrap.Modal(priorityModalEl) : null;
+        const prioritySelect = document.getElementById("prioritySelect");
+        const prioritySessionLabel = document.getElementById("prioritySessionLabel");
+        const prioritySaveBtn = document.getElementById("prioritySaveBtn");
+        let currentPrioritySessionId = null;
+
+        const updatePriorityButton = (sessionId, priorityLabel, priorityClass, priorityValue) => {
+            const btn = document.querySelector(`[data-priority-btn][data-session-id="${sessionId}"]`);
+            if (!btn) return;
+            const css = "btn-light border-secondary text-dark";
+            btn.className = `btn btn-sm ${css} w-100`;
+            btn.textContent = priorityLabel || priorityValue || "—";
+            btn.dataset.priority = priorityValue || "none";
+            btn.dataset.priorityLabel = priorityLabel || priorityValue || "—";
+            if (window.refreshTooltips) {
+                window.refreshTooltips(btn.closest("tr") || btn);
+            }
+        };
+
+        const showPriorityError = (code) => {
+            const message = window.resolveErrorMessage ? window.resolveErrorMessage(code, code) : code;
+            if (typeof showErrorModal === "function") {
+                showErrorModal(message);
+            } else {
+                console.error(message);
+            }
+        };
+
+        const showPrioritySuccess = () => {
+            const message = window.resolveSuccessMessage ? window.resolveSuccessMessage("priority_updated", "priority_updated") : "Приоритет обновлён";
+            if (typeof showSuccessModal === "function") {
+                showSuccessModal(message);
+            }
+        };
+
+        document.querySelectorAll("[data-priority-btn]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                if (!priorityModal || !prioritySelect) return;
+                currentPrioritySessionId = btn.dataset.sessionId || null;
+                if (!currentPrioritySessionId) return;
+                prioritySelect.value = btn.dataset.priority || "none";
+                if (prioritySessionLabel) {
+                    prioritySessionLabel.textContent = currentPrioritySessionId;
+                }
+                priorityModal.show();
+            });
+        });
+
+        const setPrioritySaving = (isSaving) => {
+            if (!prioritySaveBtn) return;
+            prioritySaveBtn.disabled = !!isSaving;
+            prioritySaveBtn.textContent = isSaving ? "Сохранение..." : "Сохранить";
+        };
+
+        if (prioritySaveBtn && priorityModal && prioritySelect) {
+            prioritySaveBtn.addEventListener("click", async () => {
+                if (!currentPrioritySessionId) return;
+                const priorityValue = prioritySelect.value || "none";
+                setPrioritySaving(true);
+                if (typeof showGlobalLoader === "function") showGlobalLoader();
+                try {
+                    const response = await fetch(buildAdminUrl("sessions", "priority"), {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Accept: "application/json",
+                        },
+                        credentials: "include",
+                        body: JSON.stringify({
+                            session_id: Number(currentPrioritySessionId),
+                            priority: priorityValue,
+                        }),
+                    });
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        const code = typeof payload.detail === "string" ? payload.detail : "server_error";
+                        throw new Error(code);
+                    }
+                    updatePriorityButton(
+                        currentPrioritySessionId,
+                        payload.priority_label,
+                        payload.priority_class,
+                        payload.priority,
+                    );
+                    showPrioritySuccess();
+                    priorityModal.hide();
+                } catch (error) {
+                    const code = error && error.message ? error.message : "server_error";
+                    showPriorityError(code);
+                } finally {
+                    setPrioritySaving(false);
+                    if (typeof hideGlobalLoader === "function") hideGlobalLoader();
+                }
+            });
+        }
+
+    });
+</script>
+{% endblock %}

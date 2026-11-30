@@ -1,0 +1,33 @@
+# VCS
+.git
+.gitignore
+
+# Логи и временные файлы
+*.log
+*.tmp
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+env/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Конфиги и ключи
+.env
+.env.*
+*.pem
+*.key
+
+# Прочее
+Dockerfile
+.dockerignore
+README.md

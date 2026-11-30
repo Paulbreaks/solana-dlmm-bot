@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<h4 class="mb-4 text-center">TXID транзакции</h4>
+
+<form class="mb-4" method="get">
+    <input type="hidden" name="limit" value="{{ limit }}">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-9 col-lg-10">
+            <select class="form-select" id="actSelect" name="act">
+                <option value="all" {% if act=="all" %}selected{% endif %}>Все действия</option>
+                {% for a in type_options %}
+                <option value="{{ a }}" {% if act==a %}selected{% endif %}>{{ a }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-3 col-lg-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Применить</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-bordered table-sm table-striped table-hover align-middle">
+    <thead class="table-dark text-center">
+        <tr>
+            <th>Дата</th>
+            <th>Тип</th>
+            <th>TX ID</th>
+            <th>Session</th>
+            <th>Gas fee (USD)</th>
+        </tr>
+    </thead>
+    <tbody class="text-center">
+        {% for tx in transactions %}
+        <tr>
+            <td>
+                {% if tx.act_time %}
+                {{ tx.act_time.strftime("%Y.%m.%d %H:%M") }}
+                {% else %}-{% endif %}
+            </td>
+            <td>{{ tx.act }}</td>
+            <td>
+                {% if tx.tx_signature %}
+                <a href="https://solscan.io/tx/{{ tx.tx_signature }}" target="_blank" rel="noopener noreferrer">
+                    <code style="font-size:0.85em;">
+                        {{ tx.tx_signature_short or tx.tx_signature }}
+                    </code>
+                </a>
+                {% else %}-{% endif %}
+            </td>
+            <td>
+                {% if tx.session_id %}
+                <a href="{{ admin_url('transactions') }}?{{ tx.session_query }}">#{{ tx.session_id }}</a>
+                {% else %}-{% endif %}
+            </td>
+            <td>
+                {% if tx.gas_fee %}
+                {{ tx.gas_fee }}
+                {% else %}-{% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">Транзакций не найдено.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if has_more and load_more_query %}
+<div class="text-center mt-3">
+    <a class="btn btn-outline-primary" href="{{ admin_url('transactions') }}?{{ load_more_query }}">Загрузить ещё</a>
+</div>
+{% endif %}
+
+{% endblock %}

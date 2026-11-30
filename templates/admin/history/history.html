@@ -1,0 +1,58 @@
+{# templates/admin/history/history.html #}
+{% extends "admin/base.html" %}
+{% block content %}
+
+<style>
+    table.history-table th,
+    table.history-table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+</style>
+
+<div class="container mt-4">
+    <h4 class="mb-3 text-center">История закрытий позиций</h4>
+
+    {% if message %}
+    <div class="alert alert-warning text-center" role="alert">{{ message }}</div>
+    {% endif %}
+
+    <table class="table table-bordered table-striped align-middle history-table">
+        <thead class="table-dark">
+            <tr>
+                <th>Сессия</th>
+                <th>Режим</th>
+                <th>Бин закр.</th>
+                <th>Снято X</th>
+                <th>Снято Y</th>
+                <th>Снято USD</th>
+                <th>Комис. USD</th>
+                <th>Курс</th>
+                <th>Всего USD</th>
+                <th>Время/дата</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in records %}
+            <tr>
+                <td><code>{{ row.session_id }}</code></td>
+                <td>{{ row.trademode }}</td>
+                <td>{{ row.binid_last }}</td>
+                <td>{{ row.token_x_amount }}</td>
+                <td>{{ row.token_y_amount }}</td>
+                <td>{{ row.total_xy_usd }}</td>
+                <td>{{ row.total_fee_usd }}</td>
+                <td>{{ row.rate_sol_usd }}</td>
+                <td class="bg-warning-subtle fw-semibold">{{ row.total_usd }}</td>
+                <td>{{ row.closed_at }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10">{{ message or "Нет данных об истории." }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

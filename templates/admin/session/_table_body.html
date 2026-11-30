@@ -1,0 +1,54 @@
+{# Тело таблицы активных сессий. Ожидает sessions: [{...}] #}
+{% for s in sessions %}
+<tr id="row-{{ s.session_id }}">
+    <td class="text-center"><code>{{ s.session_id }}</code></td>
+    <td class="text-center">{{ s.pair_bin }}</td>
+    <td class="text-center bg-info-subtle">{{ s.token_x_amount_fmt }}</td>
+    <td class="text-center bg-info-subtle">{{ s.token_y_amount_fmt }}</td>
+    <td class="text-center">{{ s.bin_now }}</td>
+    <td class="text-center">
+        <span class="mb-3 px-2 py-1 bg-secondary-subtle rounded-2">{{s.left_val}}</span>
+        →
+        <span class="mb-3 px-2 py-1 bg-secondary-subtle rounded-2">{{s.right_val}}</span>
+    </td>
+    <td class="text-center">{{ s.away }}</td>
+    <td class="text-center">{{ s.vector }}</td>
+    <td class="text-center">{{ s.done_percent }}</td>
+    <td class="text-center">{{ s.duration }}</td>
+    <td class="text-center">
+        <span class="{{ s.status_class }}">{{ s.status_label }}</span>
+    </td>
+    <td class="text-center">
+        <button type="button" class="btn btn-sm btn-light border-secondary text-dark w-100" data-priority-btn
+            data-session-id="{{ s.session_id }}" data-priority="{{ s.priority }}"
+            data-priority-label="{{ s.priority_label }}" data-bs-toggle="tooltip" title="Приоритет удержания">
+            {{ s.priority_label }}
+        </button>
+    </td>
+    <td class="text-center">
+        {% set confirm_spec = {
+        "action": admin_url('sessions', 'close'),
+        "method": "POST",
+        "fields": { "session_id": s.session_id },
+        "message": "Остановить сессию " ~ s.session_id ~ "?"
+        } %}
+        <button class="btn btn-sm btn-info" type="button" data-bs-toggle="tooltip" title="Информация о сессии"
+            data-session-info="1" data-session-id="{{ s.session_id }}" data-session-wallet="{{ s.wallet_pubkey }}"
+            data-session-mode="{{ s.mode }}" data-session-created="{{ s.created_at }}"
+            data-session-positions-count="{{ s.positions_count }}"
+            data-session-positions-url="{{ admin_url('positions') }}?session_id={{ s.session_id }}"
+            data-session-history-count="{{ s.history_count }}"
+            data-session-history-url="{{ admin_url('history') }}?session_id={{ s.session_id }}"
+            data-session-start="{{ s.start_range_bin }}" data-session-end="{{ s.end_range_bin }}"
+            data-session-bin-now="{{ s.bin_now }}" data-session-vector="{{ s.vector_text }}"
+            data-session-done="{{ s.done_percent }}" data-session-priority="{{ s.priority_label }}"
+            data-session-start-bin="{{ s.start_bin }}" data-session-pair="{{ s.pair_bin }}">
+            <i class="bi bi-info-lg"></i>
+        </button>
+        <button class="btn btn-sm btn-danger" data-confirm='{{ confirm_spec | tojson }}' data-bs-toggle="tooltip"
+            title="Закрыть сессию">
+            <i class="bi bi-stop-fill"></i>
+        </button>
+    </td>
+</tr>
+{% endfor %}

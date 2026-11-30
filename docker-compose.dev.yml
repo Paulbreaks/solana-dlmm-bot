@@ -1,0 +1,72 @@
+services:
+  fastapi_dlmm:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: fastapi-dlmm
+    platform: linux/amd64
+    restart: unless-stopped
+    working_dir: /app
+    env_file: [.env]
+    environment:
+      - TZ=${TZ}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./:/app
+      - ./cron/crontab.txt:/etc/crontabs/root:ro
+    depends_on:
+      - mysql_dlmm
+    networks:
+      - dlmmbot
+      - solana-sdk-net
+
+  mysql_dlmm:
+    image: mysql:8.0
+    container_name: mysql-dlmm
+    platform: linux/amd64
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      - TZ=${TZ}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - dlmmbot
+
+  cron_fastapi:
+    build:
+      context: .
+      dockerfile: cron/Dockerfile
+    container_name: cron-dlmm
+    platform: linux/amd64
+    restart: unless-stopped
+    working_dir: /app
+    env_file: [.env]
+    environment:
+      - TZ=${TZ}
+      - SDK_URL=${SDK_URL}
+    volumes:
+      - ./:/app
+      - cron_logs:/var/log
+    depends_on:
+      - mysql_dlmm
+    networks:
+      - dlmmbot
+      - solana-sdk-net
+
+networks:
+  dlmmbot:
+    driver: bridge
+  solana-sdk-net:
+    external: true
+    name: solana-sdk-net
+    # Создаем сеть:       docker network create --driver bridge solana-sdk-net
+    # Соеденяем с dlmm:   docker network connect solana-sdk-net fastapi-dlmm
+    # И с sdk:            docker network connect solana-sdk-net solana-sdk
+
+volumes:
+  cron_logs:
+  mysql_data:

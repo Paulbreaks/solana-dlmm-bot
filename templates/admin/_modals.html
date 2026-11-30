@@ -1,0 +1,211 @@
+<!-- Модалка подтверждения удаления/выключения -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="deleteForm" method="post" action="">
+                <div class="modal-header justify-content-center">
+                    <h5 class="modal-title text-center w-100" id="deleteModalLabel">Подтвердите действие</h5>
+                    <button type="button" class="btn-close position-absolute end-0 me-3" data-bs-dismiss="modal"
+                        aria-label="Закрыть"></button>
+                </div>
+
+                <div class="modal-body text-center">
+                    <div id="deleteModalMessage"></div> <!-- текст предупреждения -->
+                </div>
+
+                <!-- сюда скрипт будет класть hidden inputs (session_id и т.п.) -->
+                <div data-hidden-fields></div>
+
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-danger">Подтвердить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка ошибки -->
+<div class="modal fade" id="errorModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger">
+            <div class="modal-header bg-danger text-white justify-content-center">
+                <h5 class="modal-title text-center w-100">Ошибка</h5>
+                <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3"
+                    data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="errorMessages"></div><!-- текст ошибки -->
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">ОК</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка успеха -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-success">
+            <div class="modal-header bg-success text-white justify-content-center">
+                <h5 class="modal-title text-center w-100">Успешно</h5>
+                <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3"
+                    data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="successMessage"></div> <!-- текст успеха -->
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal">ОК</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка подтверждения данных сессии -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header justify-content-center">
+                <h5 class="modal-title w-100 text-center">Подтверждение запуска</h5>
+                <button type="button" class="btn-close position-absolute end-0 me-3" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body text-center">
+                <div id="confirmModalBody" class="mx-auto" style="max-width: 360px;">
+                    <!-- тут preview -->
+                </div>
+            </div>
+
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button id="confirmLaunchBtn" class="btn btn-primary">Запустить</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Модалка обмена SOL на токен -->
+<div class="modal fade" id="swapSolModal" tabindex="-1" aria-labelledby="swapSolModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="swap-sol-form" method="post">
+                <div class="modal-header justify-content-center">
+                    <h5 class="modal-title w-100 text-center" id="swapSolModalLabel">Обмен SOL</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <div>Доступно: <span class="text-primary fw-bold" id="swapSolAvailable"
+                                style="cursor: pointer;">0</span> SOL</div>
+                        <div class="small text-muted">Обязательный остаток на газ <span class="min-sol-left"
+                                data-default="0.01">0.01</span> SOL.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="swapSolAmount" class="form-label">Сумма (SOL)</label>
+                        <input type="number" step="any" min="0" class="form-control" id="swapSolAmount"
+                            placeholder="0.0000">
+                        <div class="text-danger mt-1 small d-none" id="swapSolAmountError"></div>
+                    </div>
+                    <div>
+                        <label for="swapSolToken" class="form-label">Получить токен</label>
+                        <select class="form-select" id="swapSolToken"></select>
+                        <div class="text-danger mt-1 small d-none" id="swapSolTokenError"></div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-warning">Обменять</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка обмена токена на SOL -->
+<div class="modal fade" id="swapTokenModal" tabindex="-1" aria-labelledby="swapTokenModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="swap-token-form" method="post">
+                <div class="modal-header justify-content-center">
+                    <h5 class="modal-title w-100 text-center">
+                        Обмен <span id="swapTokenSymbol">—</span> на SOL
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <div>Доступно: <span id="swapTokenTotal" class="fw-bold text-primary"
+                                style="cursor: pointer;">0</span>
+                            <span id="swapTokenInline">—</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="swapTokenAmount" class="form-label">Сумма</label>
+                        <input type="number" step="any" min="0" class="form-control" id="swapTokenAmount"
+                            placeholder="0.0000">
+                        <div class="text-danger mt-1 small d-none" id="swapTokenAmountError"></div>
+                    </div>
+                    <div class="small text-muted" id="swapTokenHint"></div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-warning">Обменять</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка вывода токенов -->
+<div class="modal fade" id="transferModal" tabindex="-1" aria-labelledby="transferModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="transfer-form" method="post">
+                <div class="modal-header justify-content-center">
+                    <h5 class="modal-title w-100 text-center">
+                        Вывести токен <span id="modal-symbol">?</span>
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2 text-center">
+                        <div>Доступно: <span id="modal-balance" class="fw-bold text-primary"
+                                style="cursor: pointer;">0.0</span> <span id="modal-symbol-inline">?</span></div>
+                        <div class="small text-muted mt-1">Обязательный остаток на газ <span class="min-sol-left"
+                                data-default="0.01">0.01</span> SOL.</div>
+                    </div>
+                    <!-- Адрес получателя -->
+                    <div class="mb-3">
+                        <label for="recipient-pubkey" class="form-label">Адрес получателя</label>
+                        <select class="form-select" id="admin-wallets-select" aria-label="Адрес из списка">
+                            {% if admin_wallets %}
+                            {% for w in admin_wallets %}
+                            <option value="{{ w }}">{{ w }}</option>
+                            {% endfor %}
+                            {% else %}
+                            <option value="" disabled selected>Нет привязанных кошельков</option>
+                            {% endif %}
+                        </select>
+                        <div class="text-danger small mt-1 d-none" id="recipient-error">
+                            Выберите адрес из списка
+                        </div>
+                    </div>
+                    <!-- Сумма -->
+                    <div class="mb-3">
+                        <label for="transfer-amount" class="form-label">Сумма</label>
+                        <input type="number" step="any" min="0" class="form-control" id="transfer-amount"
+                            placeholder="0.0000">
+                        <div class="text-danger small mt-1 d-none" id="amount-error">
+                            Введите корректную сумму
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="transfer-submit">Подтвердить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

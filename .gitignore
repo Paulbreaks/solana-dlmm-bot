@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+*.pyo
+*.db
+*.sqlite3
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+.env
+.env.*
+!.env.example
+.python-version
+.envrc
+
+# Tooling caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.pytype/
+.tox/
+.hypothesis/
+.cache/
+.ipynb_checkpoints/
+
+# Test & coverage artifacts
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Packaging & build
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+
+# Node / frontend
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Logs & runtime
+logs/
+*.log
+*.pid
+*.tar
+*.img
+*.cron.log
+/var/log/cron.log
+mysql-data/
+
+# IDE / Editors
+.idea/
+.vscode/
+.vs/
+*.swp
+*.swo
+*.orig
+*.bak
+*.tmp
+
+# Docker / Compose
+docker-compose.override.yml
+docker-compose.local.yml
+Dockerfile.*.old
+
+# OS
+.DS_Store
+Thumbs.db

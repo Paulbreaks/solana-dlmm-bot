@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<h1 class="h3 mb-3">Тест ребаланса позиций</h1>
+<p class="text-muted">Запуск симуляции cron-ребаланса: кнопки вызывают логику проверки позиций без реальных действий.</p>
+
+<div class="mb-3 d-flex align-items-center gap-2">
+    <button class="btn btn-primary" id="rebalance-run">Ребаланс</button>
+    <button class="btn btn-outline-secondary" id="rebalance-cron">CRON</button>
+    <span id="rebalance-status" class="text-muted"></span>
+</div>
+
+<div class="card">
+    <div class="card-header">Логи</div>
+    <div class="card-body">
+        <pre id="rebalance-logs" class="bg-dark text-light p-3 rounded small" style="min-height: 240px; white-space: pre-wrap;"></pre>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+    const runButton = document.getElementById("rebalance-run");
+    const cronButton = document.getElementById("rebalance-cron");
+    const logsBox = document.getElementById("rebalance-logs");
+    const statusEl = document.getElementById("rebalance-status");
+
+    const setStatus = (text, isError = false) => {
+        statusEl.textContent = text;
+        statusEl.classList.toggle("text-danger", isError);
+    };
+
+    const setBusy = (isBusy) => {
+        runButton.disabled = isBusy;
+        cronButton.disabled = isBusy;
+    };
+
+    const runAction = async (endpoint, progressText) => {
+        setBusy(true);
+        logsBox.textContent = "";
+        setStatus(progressText);
+
+        try {
+            const response = await fetch(buildAdminUrl("test-rebalance", endpoint), { method: "POST" });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.success) {
+                const message = data.error || data.detail || data.message || `HTTP ${response.status}`;
+                throw new Error(message);
+            }
+
+            const lines = Array.isArray(data.logs) ? data.logs : [];
+            logsBox.textContent = lines.join("\n");
+            setStatus(`Готово: ${lines.length} строк`);
+        } catch (error) {
+            logsBox.textContent = `Ошибка: ${error.message}`;
+            setStatus("Ошибка", true);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    runButton.addEventListener("click", () => runAction("run", "Запуск ребаланса..."));
+    cronButton.addEventListener("click", () => runAction("run-cron", "Запуск cron-скрипта..."));
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+# Env
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PYTHONPATH=/app
+
+# apk add --no-cache util-linux
+
+# Общий замок, чтобы задачи не шли одновременно
+# Файл-лок: /tmp/dlmm.lock
+
+# pools: каждую минуту
+* * * * * flock -x /tmp/dlmm.lock -c "/usr/local/bin/python /app/scripts/pool_update.py 2>&1 | ts '[%Y-%m-%d %H:%M:%S] pool_update' >> /var/log/pool_update.log"
+
+# rebalance: каждые 2 минуты с задержкой 30 сек
+*/2 * * * * flock -x /tmp/dlmm.lock -c "sleep 30 && /usr/local/bin/python /app/scripts/rebalance.py 2>&1 | ts '[%Y-%m-%d %H:%M:%S] rebalance' >> /var/log/rebalance.log"
+
+# очистка логов: раз в неделю (вс 3:00), просто обнуляем файлы
+0 3 * * 0 find /var/log -maxdepth 1 -type f \( -name 'pool_update.log' -o -name 'rebalance.log' \) -exec truncate -s0 {} \;

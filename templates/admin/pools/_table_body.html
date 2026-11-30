@@ -1,0 +1,84 @@
+{% for pool in pools %}
+<tr data-pool-id="{{ pool.id }}" data-pool-pubkey="{{ pool.pool_address }}">
+    <td class="text-center align-middle">{{ loop.index }}</td>
+
+    <td class="text-center align-middle">
+        {% if pool.pair %}
+        {{ pool.pair }}
+        {% else %}
+        <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+        {% endif %}
+    </td>
+
+    <td class="text-center align-middle">
+        <a href="https://www.meteora.ag/dlmm/{{ pool.pool_address }}" target="_blank">
+            {{ pool.pool_address }}
+        </a>
+    </td>
+
+    <td class="text-center align-middle">
+        {% if pool.bin_step and pool.bin_step != 0 %}
+        {{ pool.bin_step }}
+        {% else %}
+        <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+        {% endif %}
+    </td>
+
+    <td class="text-center align-middle">
+        {% if pool.base_fee_percentage and pool.base_fee_percentage != 0 %}
+        {{ pool.base_fee_percentage }}
+        {% else %}
+        <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+        {% endif %}
+    </td>
+
+    <td class="text-center align-middle">
+        {% if pool.actual_price and pool.actual_price != 0 %}
+        {{ pool.actual_price }}
+        {% else %}
+        <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+        {% endif %}
+    </td>
+
+    <td class="text-center align-middle">
+        {% if pool.current_bin is not none and pool.current_bin != 0 %}
+        {{ pool.current_bin }}
+        {% else %}
+        <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+        {% endif %}
+    </td>
+
+    <td class="text-center align-middle">
+
+        <!-- {% if pool.status == 'on' %}
+        Смотреть (активный пул)
+        <a href="{{ admin_url('control') }}" class="btn btn-sm btn-success me-1" data-bs-toggle="tooltip"
+            data-bs-placement="top" title="Смотреть">
+            <i class="bi bi-eye-fill"></i>
+        </a>
+        {% else %} -->
+        <!-- Запустить пул -->
+        <!-- <form method="get" action="{{ admin_url('control', 'launch_pool') }}" style="display:inline;">
+            <input type="hidden" name="pool_id" value="{{ pool.id }}">
+            <button type="submit" class="btn btn-sm btn-primary me-1" data-bs-toggle="tooltip" data-bs-placement="top"
+                title="Запустить">
+                <i class="bi bi-caret-right-fill"></i>
+            </button>
+        </form>
+        {% endif %} -->
+
+        <!-- Удалить -->
+        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="tooltip" data-bs-placement="top"
+            title="Удалить"
+            onclick="showDeleteModal('pool', '{{ pool.id }}', 'Вы действительно хотите удалить этот пул?')">
+            <i class="bi bi-trash"></i>
+        </button>
+
+    </td>
+
+</tr>
+{% else %}
+<tr>
+    <td colspan="8" class="text-center">Пулов пока нет</td>
+</tr>
+{% endfor %}

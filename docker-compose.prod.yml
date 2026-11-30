@@ -1,0 +1,99 @@
+services:
+  fastapi_dlmm:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: trading-bot-api
+    platform: linux/amd64
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      - TZ=${TZ}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      mysql_dlmm:
+        condition: service_healthy
+    networks:
+      - dlmmbot
+      - solana-sdk-net
+
+  cron_fastapi:
+    build:
+      context: .
+      dockerfile: cron/Dockerfile
+    container_name: trading-bot-cron
+    platform: linux/amd64
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      - TZ=${TZ}
+      - SDK_URL=${SDK_URL}
+    volumes:
+      - cron_logs:/var/log
+    depends_on:
+      mysql_dlmm:
+        condition: service_healthy
+    networks:
+      - dlmmbot
+      - solana-sdk-net
+
+  mysql_dlmm:
+    image: mysql:8.0
+    container_name: dlmm-mysql
+    platform: linux/amd64
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "127.0.0.1",
+          "-uroot",
+          "-p${MYSQL_ROOT_PASSWORD}",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - dlmmbot
+
+  phpmyadmin:
+    image: phpmyadmin:5.2.3
+    container_name: dlmm-phpmyadmin
+    restart: unless-stopped
+    environment:
+      - PMA_HOST=mysql_dlmm
+      - PMA_PORT=3306
+      - PMA_ABSOLUTE_URI=http://127.0.0.1:8082/
+      - TZ=${TZ}
+    ports:
+      - "127.0.0.1:8082:80"
+    networks: [dlmmbot]
+    depends_on: [mysql_dlmm]
+    read_only: false
+    profiles: ["ops"]
+
+networks:
+  dlmmbot:
+    name: dlmmbot
+    driver: bridge
+  solana-sdk-net:
+    external: true
+    name: solana-sdk-net
+    # На случай, если не заработает само:
+    # Создаем сеть:       docker network create --driver bridge solana-sdk-net
+    # Соеденяем с dlmm:   docker network connect solana-sdk-net fastapi-dlmm
+    # И с sdk:            docker network connect solana-sdk-net solana-sdk
+
+volumes:
+  cron_logs:
+  mysql_data:

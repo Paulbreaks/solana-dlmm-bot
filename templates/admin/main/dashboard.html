@@ -1,0 +1,110 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<style>
+    table.dashboard-table th,
+    table.dashboard-table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h4 class="mb-1">Сводка сессий</h4>
+            <p class="text-muted small mb-0">Статистики закрытых сессий.</p>
+        </div>
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="tokenSwitch">
+            <label class="form-check-label" for="tokenSwitch">В токене <span id="tokenSwitchLabel">Y</span></label>
+        </div>
+    </div>
+
+    {% if metrics %}
+    <div class="table-responsive shadow-sm rounded-3">
+        <table class="table table-bordered table-striped table-sm align-middle dashboard-table mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Сессия ID</th>
+                    <th>Открыта</th>
+                    <th>Работала</th>
+                    <th>Поз.</th>
+                    <th>Закр.</th>
+                    <th id="th-stake">Ставки</th>
+                    <th id="th-withdraw">Снято</th>
+                    <th id="th-pnl-var">P&L</th>
+                    <th>Комис. (USD)</th>
+                    <th>Gas (USD)</th>
+                    <th>P&L (USD)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in metrics %}
+                <tr>
+                    <td class="fw-semibold"><code>{{ row.session_id }}</code></td>
+                    <td>{{ row.closed_at_fmt }}</td>
+                    <td>{{ row.duration }}</td>
+                    <td>
+                        <a href="{{ admin_url('positions') }}?session_id={{ row.session_id }}"
+                            class="text-decoration-none">
+                            {{ row.positions_count }}
+                        </a>
+                    </td>
+                    <td>
+                        <a href="{{ admin_url('history') }}?session_id={{ row.session_id }}"
+                            class="text-decoration-none">
+                            {{ row.history_count }}
+                        </a>
+                    </td>
+                    <td>
+                        <span class="metric-switch" data-x="{{ row.stake_as_x_fmt }}"
+                            data-y="{{ row.stake_as_y_fmt }}"></span>
+                    </td>
+                    <td>
+                        <span class="metric-switch" data-x="{{ row.withdraw_as_x_fmt }}"
+                            data-y="{{ row.withdraw_as_y_fmt }}"></span>
+                    </td>
+                    <td class="fw-semibold">
+                        <span class="metric-switch" data-x="{{ row.pnl_conv_x_fmt }}"
+                            data-y="{{ row.pnl_conv_y_fmt }}"></span>
+                    </td>
+                    <td>{{ row.fee_usd_fmt }}</td>
+                    <td>{{ row.gas_usd_fmt }}</td>
+                    <td class="fw-semibold">
+                        {{ row.pnl_usd_net_fmt }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">Пока нет закрытых сессий, подходящих под условия метрик.</div>
+    {% endif %}
+</div>
+
+<script>
+    (function () {
+        const switchEl = document.getElementById('tokenSwitch');
+        const labelEl = document.getElementById('tokenSwitchLabel');
+        const thStake = document.getElementById('th-stake');
+        const thWithdraw = document.getElementById('th-withdraw');
+        const thPnlVar = document.getElementById('th-pnl-var');
+        const update = () => {
+            const showX = switchEl.checked;
+            labelEl.textContent = showX ? 'X' : 'Y';
+            thStake.textContent = showX ? 'Ставка (X)' : 'Ставка (Y)';
+            thWithdraw.textContent = showX ? 'Снято (X)' : 'Снято (Y)';
+            thPnlVar.textContent = showX ? 'P&L (X)' : 'P&L (Y)';
+            document.querySelectorAll('.metric-switch').forEach((el) => {
+                const value = showX ? el.dataset.x : el.dataset.y;
+                el.textContent = value || '-';
+            });
+        };
+        switchEl.addEventListener('change', update);
+        update();
+    })();
+</script>
+
+{% endblock %}

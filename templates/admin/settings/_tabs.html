@@ -1,0 +1,9 @@
+<ul class="nav nav-tabs mb-4" role="tablist">
+  <li class="nav-item" role="presentation">
+    <a class="nav-link {% if active_tab == 'admins' %}active{% endif %}" href="{{ admin_url('settings') }}">Админы</a>
+  </li>
+  <li class="nav-item" role="presentation">
+    <a class="nav-link {% if active_tab == 'trademodes' %}active{% endif %}"
+      href="{{ admin_url('settings/trademodes') }}">Режимы</a>
+  </li>
+</ul>

@@ -1,0 +1,34 @@
+# Общие
+.git
+.gitignore
+Dockerfile
+.dockerignore
+*.md
+*.log
+*.tmp
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+env/
+venv/
+
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Конфиги и ключи
+.env
+.env.*
+*.pem
+*.key
+
+# IDE и редакторы
+.vscode/
+.idea/
+*.iml

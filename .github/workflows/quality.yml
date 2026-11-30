@@ -1,0 +1,43 @@
+name: Quality
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest
+      # These advisories have no currently resolvable compatible fix. See docs/SECURITY.md.
+      - run: >
+          pip-audit -r requirements.txt
+          --ignore-vuln PYSEC-2026-1852
+          --ignore-vuln PYSEC-2026-3038
+          --ignore-vuln PYSEC-2026-3037
+          --ignore-vuln PYSEC-2026-3036
+          --ignore-vuln PYSEC-2026-3040
+          --ignore-vuln PYSEC-2026-3039
+          --ignore-vuln PYSEC-2026-2275
+          --ignore-vuln PYSEC-2026-2270
+          --ignore-vuln PYSEC-2026-161
+          --ignore-vuln PYSEC-2026-249
+          --ignore-vuln PYSEC-2026-248
+          --ignore-vuln PYSEC-2026-2281
+          --ignore-vuln PYSEC-2026-2280
+          --ignore-vuln PYSEC-2026-4025
+          --ignore-vuln PYSEC-2026-4024
+          --ignore-vuln PYSEC-2026-142
+          --ignore-vuln PYSEC-2026-141
+          --ignore-vuln PYSEC-2026-4177
+          --ignore-vuln PYSEC-2026-4176
+          --ignore-vuln PYSEC-2026-4175
+          --ignore-vuln GHSA-45c3-73f7-pv4m
+          --ignore-vuln GHSA-vvf4-9x63-8xvv

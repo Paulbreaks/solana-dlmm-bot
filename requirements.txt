@@ -1,0 +1,20 @@
+fastapi==0.128.8            # ASGI framework on Pydantic v2.
+uvicorn[standard]==0.37.0   # ASGI-сервер + uvloop+httptools/ws; прод и WS. :contentReference[oaicite:14]{index=14}
+gunicorn==22.0.0            # Процесс-менеджер; запуск: -k uvicorn.workers.UvicornWorker. :contentReference[oaicite:15]{index=15}
+
+jinja2==3.1.6               # Шаблонизатор для HTML. :contentReference[oaicite:16]{index=16}
+sqlalchemy==2.0.44          # ORM/SQL toolkit, стиль 2.0. :contentReference[oaicite:17]{index=17}
+pymysql==1.1.2              # Синхронный драйвер MySQL. :contentReference[oaicite:18]{index=18}
+
+pydantic[email]==2.12.0     # Схемы/валидации + EmailStr через email-validator. :contentReference[oaicite:19]{index=19}
+python-multipart==0.0.20    # Парсер multipart/form-data для загрузок. :contentReference[oaicite:20]{index=20}
+
+itsdangerous==2.2.0         # Подпись данных для cookie/токенов. :contentReference[oaicite:21]{index=21}
+cryptography==50.0.2        # Cryptographic primitives.
+
+passlib[bcrypt]==1.7.4      # Хеширование паролей (legacy). См. пин bcrypt ниже. :contentReference[oaicite:23]{index=23}
+bcrypt==4.3.0               # Совместимая версия для passlib 1.7.4. :contentReference[oaicite:24]{index=24}
+
+websocket-client==1.9.0     # Синхронный WebSocket-клиент. :contentReference[oaicite:25]{index=25}
+requests==2.32.5            # HTTP-клиент для внешних API. :contentReference[oaicite:26]{index=26}
+python-dotenv==1.2.1        # Environment-file loading.

@@ -1,0 +1,82 @@
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ admin_url('dashboard') }}">DLMM Bot V2.0</a>
+
+        <!-- Десктоп: пункты в ряд -->
+        <ul class="navbar-nav flex-row d-none d-lg-flex me-auto">
+            <li class="nav-item">
+                <a class="nav-link px-3 {% if request.url.path == admin_url('dashboard') %}active{% endif %}"
+                    href="{{ admin_url('dashboard') }}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 {% if request.url.path.startswith(admin_url('tokens')) %}active{% endif %}"
+                    href="{{ admin_url('tokens') }}">Tokens</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 {% if request.url.path.startswith(admin_url('wallets')) %}active{% endif %}"
+                    href="{{ admin_url('wallets') }}">Wallets</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 {% if request.url.path.startswith(admin_url('pools')) %}active{% endif %}"
+                    href="{{ admin_url('pools') }}">Pools</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 {% if request.url.path.startswith(admin_url('sessions')) %}active{% endif %}"
+                    href="{{ admin_url('sessions') }}">Sessions</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 {% if request.url.path.startswith(admin_url('positions')) %}active{% endif %}"
+                    href="{{ admin_url('positions') }}">Positions</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 {% if request.url.path.startswith(admin_url('history')) %}active{% endif %}"
+                    href="{{ admin_url('history') }}">History</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 {% if request.url.path.startswith(admin_url('transactions')) %}active{% endif %}"
+                    href="{{ admin_url('transactions') }}">ТXID</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 {% if request.url.path.startswith(admin_url('settings')) %}active{% endif %}"
+                    href="{{ admin_url('settings') }}">Settings</a>
+            </li>
+        </ul>
+        <form class="d-none d-lg-block ms-3" action="{{ admin_url('logout') }}" method="post">
+            <button class="btn btn-outline-light" type="submit">Sign out</button>
+        </form>
+
+        <!-- Мобилка: одна кнопка Меню -->
+        <div class="dropdown ms-auto d-lg-none">
+            <button class="btn btn-outline-light dropdown-toggle" type="button" id="mainMenuBtn"
+                data-bs-toggle="dropdown" aria-expanded="false">
+                Menu
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark" aria-labelledby="mainMenuBtn">
+                <li><a class="dropdown-item {% if request.url.path == admin_url('dashboard') %}active{% endif %}"
+                        href="{{ admin_url('dashboard') }}">Dashboard</a></li>
+                <li><a class="dropdown-item {% if request.url.path.startswith(admin_url('tokens')) %}active{% endif %}"
+                        href="{{ admin_url('tokens') }}">Tokens</a></li>
+                <li><a class="dropdown-item {% if request.url.path.startswith(admin_url('wallets')) %}active{% endif %}"
+                        href="{{ admin_url('wallets') }}">Wallets</a></li>
+                <li><a class="dropdown-item {% if request.url.path.startswith(admin_url('pools')) %}active{% endif %}"
+                        href="{{ admin_url('pools') }}">Pools</a></li>
+                <li><a class="dropdown-item {% if request.url.path.startswith(admin_url('control')) %}active{% endif %}"
+                        href="{{ admin_url('control') }}">Control</a></li>
+                <li><a class="dropdown-item {% if request.url.path.startswith(admin_url('sessions')) %}active{% endif %}"
+                        href="{{ admin_url('sessions') }}">Sessions</a></li>
+                <li><a class="dropdown-item {% if request.url.path.startswith(admin_url('transactions')) %}active{% endif %}"
+                        href="{{ admin_url('transactions') }}">Transactions</a></li>
+                <li><a class="dropdown-item {% if request.url.path.startswith(admin_url('settings')) %}active{% endif %}"
+                        href="{{ admin_url('settings') }}">Settings</a></li>
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+                <li>
+                    <form action="{{ admin_url('logout') }}" method="post">
+                        <button class="dropdown-item text-danger" type="submit">Sign out</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

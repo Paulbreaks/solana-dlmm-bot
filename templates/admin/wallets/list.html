@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h4 class="mb-4 text-center">Список кошельков</h4>
+
+    <!-- Форма создания кошелька -->
+    <form class="mb-4" id="wallet-form" novalidate>
+        <div class="row align-items-end">
+            <div class="col-md-10">
+                <select class="form-select text-uppercase" name="wallet_type" required>
+                    <option value="" disabled selected>Выберите тип кошелька</option>
+                    <option value="trader">trader</option>
+                    <option value="investor">investor</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <span class="spinner-border spinner-border-sm d-none" role="status" id="wallet-spinner"></span>
+                    <span id="wallet-submit-text">Создать</span>
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark text-center">
+            <tr>
+                <th>Адрес</th>
+                <th>SOL</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody id="wallets-table-body">
+            {% include "admin/wallets/_table_body.html" %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/wallets.js"></script>
+{% endblock %}

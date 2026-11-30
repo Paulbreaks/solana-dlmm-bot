@@ -1,0 +1,220 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="container mt-4" style="max-width: 1100px;" id="trademodes-page" data-can-edit="{{ 'true' if can_edit else 'false' }}">
+    <h4 class="text-center mb-4">Настройки — Режимы</h4>
+
+    {% include "admin/settings/_tabs.html" %}
+
+    {% set current_mode = trade_modes[0] if trade_modes else None %}
+
+    <div class="border rounded-3 p-3 p-md-4">
+        <ul class="nav nav-pills mb-3" id="trademodes-tab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-edit-existing" data-bs-toggle="tab" data-bs-target="#pane-edit" type="button" role="tab">Режимы</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-create-new" data-bs-toggle="tab" data-bs-target="#pane-create" type="button" role="tab">Новый режим</button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="pane-edit" role="tabpanel" aria-labelledby="tab-edit-existing">
+                <div class="row g-3 mb-3 align-items-end">
+                    <div class="col-lg-9 col-md-8">
+                        <label class="form-label fw-semibold">Выберите режим</label>
+                        <select class="form-select" id="trademode-select">
+                            {% for mode in trade_modes %}
+                            <option value="{{ mode.id }}" data-mode="{{ mode.mode }}" {% if current_mode and current_mode.id == mode.id %}selected{% endif %}>{{ mode.mode }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-3 col-md-4 d-flex justify-content-end">
+                        <button type="button" class="btn btn-outline-danger w-100" id="delete-mode-btn" disabled>Удалить</button>
+                    </div>
+                </div>
+
+                <form class="row g-3" id="trademode-form-edit" data-mode-id="{{ current_mode.id if current_mode else "" }}">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ field_hints.mode_description }}">Описание</label>
+                        <input type="text" class="form-control" id="mode-description" name="mode_description" maxlength="128" required value="{{ current_mode.mode_description if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.bin_buffer }}">Старт бин-буфер</label>
+                        <input type="number" class="form-control" name="bin_buffer" min="0" step="1" required value="{{ current_mode.bin_buffer if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.post_bin_buffer }}">Авто бин-буфер</label>
+                        <input type="number" class="form-control" name="post_bin_buffer" min="0" step="1" required value="{{ current_mode.post_bin_buffer if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.priority_mult }}">Множитель приоритета</label>
+                        <input type="number" class="form-control" name="priority_mult" min="1" step="1" required value="{{ current_mode.priority_mult if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.bins_start_range }}">Ширина коридора ручн. старт</label>
+                        <input type="number" class="form-control" name="bins_start_range" min="0" step="1" required value="{{ current_mode.bins_start_range if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.bins_up_rebalance }}">Ширина коридора при X авто.</label>
+                        <input type="number" class="form-control" name="bins_up_rebalance" min="0" step="1" required value="{{ current_mode.bins_up_rebalance if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.bins_down_rebalance }}">Ширина коридора при Y авто.</label>
+                        <input type="number" class="form-control" name="bins_down_rebalance" min="0" step="1" required value="{{ current_mode.bins_down_rebalance if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.up_from_last_binid }}">Отступ вверх, если остались в X</label>
+                        <input type="number" class="form-control" name="up_from_last_binid" min="0" step="1" required value="{{ current_mode.up_from_last_binid if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.down_from_last_binid }}">Отступ вниз, если остались в Y</label>
+                        <input type="number" class="form-control" name="down_from_last_binid" min="0" step="1" required value="{{ current_mode.down_from_last_binid if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.cooldown }}">Кулдаун перед запуском (сек)</label>
+                        <input type="number" class="form-control" name="cooldown" min="0" step="1" required value="{{ current_mode.cooldown if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.position_timeout }}">Лимит времени вне коридора</label>
+                        <input type="number" class="form-control" name="position_timeout" min="0" step="1" required value="{{ current_mode.position_timeout if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.up_from_cbinid_at }}">Отступ вверх от тек. BinId, если таймаут</label>
+                        <input type="number" class="form-control" name="up_from_cbinid_at" min="0" step="1" required value="{{ current_mode.up_from_cbinid_at if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.down_from_cbinid_at }}">Отступ вниз от тек. BinId, если таймаут</label>
+                        <input type="number" class="form-control" name="down_from_cbinid_at" min="0" step="1" required value="{{ current_mode.down_from_cbinid_at if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.max_bins_away_up }}">Лимит бинов выше тек. цены</label>
+                        <input type="number" class="form-control" name="max_bins_away_up" min="0" step="1" required value="{{ current_mode.max_bins_away_up if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.max_bins_away_down }}">Лимит бинов ниже тек. цены</label>
+                        <input type="number" class="form-control" name="max_bins_away_down" min="0" step="1" required value="{{ current_mode.max_bins_away_down if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.step_bins_limit_up }}">Отступ вверх при превышении лимита</label>
+                        <input type="number" class="form-control" name="step_bins_limit_up" step="1" required value="{{ current_mode.step_bins_limit_up if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.step_bins_limit_down }}">Отступ вниз при превышении лимита</label>
+                        <input type="number" class="form-control" name="step_bins_limit_down" step="1" required value="{{ current_mode.step_bins_limit_down if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-12 text-end pt-2">
+                        <button type="submit" class="btn btn-primary" id="save-mode-btn">
+                            <span class="spinner-border spinner-border-sm d-none" role="status" id="mode-save-spinner"></span>
+                            <span id="mode-save-text">Сохранить</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="tab-pane fade" id="pane-create" role="tabpanel" aria-labelledby="tab-create-new">
+                <form class="row g-3" id="trademode-form-create">
+                    <div class="col-md-4 col-lg-3">
+                        <label class="form-label fw-semibold" data-bs-toggle="tooltip" title="{{ field_hints.mode }}">Режим</label>
+                        <input type="text" class="form-control" id="create-mode-field" name="mode" readonly>
+                        <div class="form-text">Заполняется автоматически по порядку</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" data-bs-toggle="tooltip" title="{{ field_hints.mode_description }}">Описание</label>
+                        <input type="text" class="form-control" name="mode_description" maxlength="128" required value="{{ current_mode.mode_description if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.bin_buffer }}">Старт бин-буфер</label>
+                        <input type="number" class="form-control" name="bin_buffer" min="0" step="1" required value="{{ current_mode.bin_buffer if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.post_bin_buffer }}">Авто бин-буфер</label>
+                        <input type="number" class="form-control" name="post_bin_buffer" min="0" step="1" required value="{{ current_mode.post_bin_buffer if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.priority_mult }}">Множитель приоритета</label>
+                        <input type="number" class="form-control" name="priority_mult" min="1" step="1" required value="{{ current_mode.priority_mult if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.bins_start_range }}">Ширина коридора ручн. старт</label>
+                        <input type="number" class="form-control" name="bins_start_range" min="0" step="1" required value="{{ current_mode.bins_start_range if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.bins_up_rebalance }}">Ширина коридора при X авто.</label>
+                        <input type="number" class="form-control" name="bins_up_rebalance" min="0" step="1" required value="{{ current_mode.bins_up_rebalance if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.bins_down_rebalance }}">Ширина коридора при Y авто.</label>
+                        <input type="number" class="form-control" name="bins_down_rebalance" min="0" step="1" required value="{{ current_mode.bins_down_rebalance if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.up_from_last_binid }}">Отступ вверх, если остались в X</label>
+                        <input type="number" class="form-control" name="up_from_last_binid" min="0" step="1" required value="{{ current_mode.up_from_last_binid if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.down_from_last_binid }}">Отступ вниз, если остались в Y</label>
+                        <input type="number" class="form-control" name="down_from_last_binid" min="0" step="1" required value="{{ current_mode.down_from_last_binid if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.cooldown }}">Кулдаун перед запуском (сек)</label>
+                        <input type="number" class="form-control" name="cooldown" min="0" step="1" required value="{{ current_mode.cooldown if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.position_timeout }}">Лимит времени вне коридора</label>
+                        <input type="number" class="form-control" name="position_timeout" min="0" step="1" required value="{{ current_mode.position_timeout if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.up_from_cbinid_at }}">Отступ вверх от тек. BinId, если таймаут</label>
+                        <input type="number" class="form-control" name="up_from_cbinid_at" min="0" step="1" required value="{{ current_mode.up_from_cbinid_at if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.down_from_cbinid_at }}">Отступ вниз от тек. BinId, если таймаут</label>
+                        <input type="number" class="form-control" name="down_from_cbinid_at" min="0" step="1" required value="{{ current_mode.down_from_cbinid_at if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.max_bins_away_up }}">Лимит бинов выше тек. цены</label>
+                        <input type="number" class="form-control" name="max_bins_away_up" min="0" step="1" required value="{{ current_mode.max_bins_away_up if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.max_bins_away_down }}">Лимит бинов ниже тек. цены</label>
+                        <input type="number" class="form-control" name="max_bins_away_down" min="0" step="1" required value="{{ current_mode.max_bins_away_down if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.step_bins_limit_up }}">Отступ вверх при превышении лимита</label>
+                        <input type="number" class="form-control" name="step_bins_limit_up" step="1" required value="{{ current_mode.step_bins_limit_up if current_mode else "" }}">
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" data-bs-toggle="tooltip" title="{{ field_hints.step_bins_limit_down }}">Отступ вниз при превышении лимита</label>
+                        <input type="number" class="form-control" name="step_bins_limit_down" step="1" required value="{{ current_mode.step_bins_limit_down if current_mode else "" }}">
+                    </div>
+
+                    <div class="col-12 text-end pt-2">
+                        <button type="submit" class="btn btn-success" id="create-mode-btn">
+                            <span class="spinner-border spinner-border-sm d-none" role="status" id="mode-create-spinner"></span>
+                            <span id="mode-create-text">Создать</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="application/json" id="trademodes-data">{{ trade_modes_json | tojson }}</script>
+    <script type="application/json" id="trademodes-meta">{{ {"next_mode": next_mode, "allowed_modes": allowed_modes, "field_hints": field_hints} | tojson }}</script>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/trademodes.js"></script>
+{% endblock %}

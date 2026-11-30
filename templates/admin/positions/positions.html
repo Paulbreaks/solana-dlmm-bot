@@ -1,0 +1,67 @@
+{# templates/admin/positions/positions.html #}
+{% extends "admin/base.html" %}
+{% block content %}
+
+<style>
+    table.positions-table th,
+    table.positions-table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+</style>
+
+<div class="container mt-4">
+    <h4 class="mb-2 text-center">Позиции</h4>
+
+    {% if message %}
+    <div class="alert alert-warning text-center" role="alert">{{ message }}</div>
+    {% endif %}
+
+    <table class="table table-bordered table-striped align-middle positions-table">
+        <thead class="table-dark">
+            <tr>
+                <th>Session</th>
+                <th>Bet X</th>
+                <th>Bet Y</th>
+                <th>Bet Курс</th>
+                <th>Bet USD</th>
+                <th>Get X</th>
+                <th>Get Y</th>
+                <th>Get Курс</th>
+                <th>Get USD</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in positions %}
+            <tr>
+                <td><code>{{ p.session_id }}</code></td>
+                <td class="bg-info-subtle">{{ p.token_x_send }}</td>
+                <td class="bg-info-subtle">{{ p.token_y_send }}</td>
+                <td>{{ p.rate_xy_send }}</td>
+                <td class="bg-warning-subtle">{{ p.bet_usd }}</td>
+                <td class="bg-info-subtle">{{ p.token_x_get }}</td>
+                <td class="bg-info-subtle">{{ p.token_y_get }}</td>
+                <td>{{ p.rate_xy_get }}</td>
+                <td class="bg-warning-subtle">{{ p.get_usd }}</td>
+                <td>
+                    {% if p.status_is_on %}
+                    <a href="https://solscan.io/account/{{ p.position_pubkey }}" target="_blank"
+                        rel="noopener noreferrer" class="text-decoration-none">
+                        <span class="badge {{ p.status_class }}">{{ p.status }} <i class="bi bi-eye-fill"></i></span>
+                    </a>
+                    {% else %}
+                    <span class="badge {{ p.status_class }}">{{ p.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="11">{{ message or "Позиции не найдены." }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

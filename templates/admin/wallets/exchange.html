@@ -1,0 +1,102 @@
+
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="container mt-4" id="wallet-exchange-root">
+    <h4 class="mb-4 text-center">Управление кошельком</h4>
+
+    <div class="text-center mb-4">
+        <p>
+            <strong>Адрес:</strong>
+            <span id="wallet-address" class="copyable" data-bs-toggle="tooltip" data-bs-placement="top"
+                title="Скопировать" onclick="copyLink(this)" style="cursor: pointer; text-decoration: underline;">
+                {{ wallet.user_pubkey }}
+            </span>
+        </p>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger text-center" role="alert">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark text-center">
+            <tr>
+                <th>Токен</th>
+                <th>Баланс</th>
+                <th class="text-end pe-4">Действия</th>
+            </tr>
+        </thead>
+        <tbody class="align-middle">
+            <tr>
+                <td class="fw-semibold">SOL</td>
+                <td class="text-center fw-bold">{{ sol_balance }}</td>
+                <td class="text-end pe-4">
+                    <button class="btn btn-sm btn-warning me-2" title="Обменять"
+                        data-symbol="SOL"
+                        data-mint="{{ sol_mint }}"
+                        data-amount="{{ sol_balance }}"
+                        data-decimals="9"
+                        onclick="openSolSwapModal(this)">
+                        <i class="bi bi-arrow-left-right"></i> Обмен
+                    </button>
+                    <button class="btn btn-sm btn-danger" title="Вывести" onclick="openTransferModal(this)"
+                        data-symbol="SOL" data-amount="{{ sol_balance }}"
+                        data-mint="{{ sol_mint }}" data-native="true">
+                        <i class="bi bi-box-arrow-up-right"></i> Вывести
+                    </button>
+                </td>
+            </tr>
+
+            {% for token in tokens %}
+            <tr>
+                <td class="fw-semibold">{{ token.symbol }}</td>
+                <td class="text-center fw-bold">{{ token.amount }}</td>
+                <td class="text-end pe-4">
+                    <button class="btn btn-sm btn-warning me-2" title="Обменять"
+                        data-symbol="{{ token.symbol }}"
+                        data-mint="{{ token.mint }}"
+                        data-amount="{{ token.amount }}"
+                        data-decimals="{{ token.decimals }}"
+                        onclick="openTokenSwapModal(this)"
+                        {% if not token.can_exchange %}disabled{% endif %}>
+                        <i class="bi bi-arrow-left-right"></i> Обмен
+                    </button>
+                    <button class="btn btn-sm btn-danger" title="Вывести" onclick="openTransferModal(this)"
+                        data-symbol="{{ token.symbol }}" data-amount="{{ token.amount }}"
+                        data-mint="{{ token.mint }}" data-native="false">
+                        <i class="bi bi-box-arrow-up-right"></i> Вывести
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <input type="hidden" id="wallet-pubkey" value="{{ wallet.user_pubkey }}">
+    <input type="hidden" id="wallet-encrypted-key" value="{{ wallet.user_encrypted_key }}">
+
+    {% set exchange_meta = {
+        'wallet': {
+            'pubkey': wallet.user_pubkey,
+            'encrypted_key': wallet.user_encrypted_key,
+        },
+        'sol': {
+            'mint': sol_mint,
+            'balance': sol_balance,
+            'decimals': 9,
+        },
+        'tokens': tokens,
+        'min_sol_left': min_sol_left,
+    } %}
+    <script type="application/json" id="exchange-data">{{ exchange_meta | tojson }}</script>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/transfer.js"></script>
+<script src="/static/exchange.js"></script>
+{% endblock %}
